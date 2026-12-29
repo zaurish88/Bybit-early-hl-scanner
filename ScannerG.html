@@ -8,33 +8,48 @@
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#0b0e14;color:#e8edf5;font-family:Arial,sans-serif}
+body{
+ margin:0;padding:15px;background:#0b0e14;color:#e8edf5;
+ font-family:Arial,sans-serif
+}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px}
 h1{font-size:21px;margin:0}
-.sub,.muted{color:#8d99aa;font-size:13px;margin-top:7px}
-button,select{border:0;border-radius:9px;padding:12px;background:#7357ed;color:white;font-weight:bold}
+.sub,.muted{font-size:12px;color:#8995a6;margin-top:6px}
+button,select{
+ background:#263246;color:white;border:1px solid #354154;
+ border-radius:9px;padding:11px;font-size:14px
+}
+button{font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
-.tfs{display:flex;gap:9px;margin:22px 0}
-.tfs button{flex:1;background:#202938}
+#scanBtn{background:#7357ed;border:0}
+.tfs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}
+.tfs button{background:#202938}
 .tfs button.active{background:#7357ed}
-.panel,.status,.item{background:#151b26;border:1px solid #283142;border-radius:13px;padding:14px;margin-bottom:13px}
-.panel h3{margin:0 0 15px}
-.settings{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.panel,.status,.item{
+ background:#151b26;border:1px solid #283448;
+ border-radius:13px;padding:14px;margin-bottom:13px
+}
+.panel h3{font-size:15px;margin:0 0 14px}
+.settings{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.settings label{display:flex;align-items:center;gap:7px;font-size:13px}
 .settings select{background:#202938}
-.settings label{display:flex;align-items:center;gap:8px}
-.settings input{width:18px;height:18px}
-.status{line-height:1.7;font-size:13px}
+.settings input{width:17px;height:17px}
+.status{font-size:13px;line-height:1.8}
 .item{overflow:hidden}
-.top{display:flex;justify-content:space-between;gap:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .symbol{font-size:19px;font-weight:bold}
-.tag{color:#35d69a;font-size:12px;font-weight:bold}
-.tag.wait{color:#f5bd55}
-.tag.bad{color:#ff6478}
-.details{font-size:13px;color:#a4afbf;line-height:1.8;margin-top:10px;overflow-wrap:anywhere}
-.chart{height:250px;width:100%;margin-top:13px}
+.tag{font-size:12px;font-weight:bold;color:#f5bd55}
+.tag.early{color:#35d69a}
+.tag.confirmed{color:#65b5ff}
+.tag.invalid{color:#ff6478}
+.details{font-size:12px;color:#a4afbf;line-height:1.9;margin-top:10px;overflow-wrap:anywhere}
+.chart{width:100%;height:230px;margin-top:12px}
 .actions{margin-top:12px}
-.actions a{display:inline-block;background:#263248;color:#b8a5ff;padding:12px;border-radius:9px;text-decoration:none;font-size:13px}
-.empty{color:#8d99aa;text-align:center;padding:24px}
+.actions a{
+ display:inline-block;background:#263248;color:#b8a5ff;
+ padding:12px;border-radius:9px;text-decoration:none;font-size:13px
+}
+.empty{text-align:center;padding:25px;color:#8995a6}
 </style>
 </head>
 <body>
@@ -42,7 +57,7 @@ button:disabled{opacity:.5}
 <header>
  <div>
   <h1>BYBIT EARLY HL</h1>
-  <div class="sub">Spot Market Structure Scanner</div>
+  <div class="sub">Early Market Structure Scanner</div>
  </div>
  <button id="scanBtn">СКАНИРОВАТЬ</button>
 </header>
@@ -51,36 +66,49 @@ button:disabled{opacity:.5}
  <button class="active" data-tf="1">1m</button>
  <button data-tf="5">5m</button>
  <button data-tf="15">15m</button>
+ <button data-tf="60">1h</button>
 </div>
 
 <div class="panel">
- <h3>НАСТРОЙКИ СКАНИРОВАНИЯ</h3>
+ <h3>НАСТРОЙКИ</h3>
  <div class="settings">
-  <label>Интервал:
+  <label>
+   Интервал:
    <select id="interval">
     <option value="15000">15 секунд</option>
     <option value="30000" selected>30 секунд</option>
     <option value="60000">1 минута</option>
     <option value="120000">2 минуты</option>
-    <option value="180000">3 минуты</option>
     <option value="300000">5 минут</option>
    </select>
   </label>
+
   <label>
    <input type="checkbox" id="auto" checked>
-   Автоматическое сканирование
+   Автосканирование
   </label>
-  <label>Глубина коррекции:
-   <select id="correction">
+
+  <label>
+   Глубина коррекции:
+   <select id="depth">
     <option value="0.382">38.2%</option>
     <option value="0.5" selected>50%</option>
     <option value="0.618">61.8%</option>
    </select>
   </label>
+
+  <label>
+   Раннее предупреждение:
+   <select id="lead">
+    <option value="0.03">3%</option>
+    <option value="0.05" selected>5%</option>
+    <option value="0.08">8%</option>
+    <option value="0.10">10%</option>
+   </select>
+  </label>
  </div>
  <div class="muted">
-  Все доступные активные USDT-пары Bybit Spot.
-  Результаты каждого таймфрейма сохраняются отдельно.
+  Bybit Spot · USDT · Независимая история каждого таймфрейма
  </div>
 </div>
 
@@ -89,36 +117,37 @@ button:disabled{opacity:.5}
 
 <script>
 const API="https://api.bybit.com";
-const TFKEYS=["1","5","15"];
-const DBKEY="bybit_early_hl_v3";
+const TF=["1","5","15","60"];
+const STORAGE="BYBIT_EARLY_HL_V4";
 
-let tf="1";
-let busy=false;
-let timer=null;
-let databases={"1":{},"5":{},"15":{}};
+let currentTF="1";
+let databases={"1":{},"5":{},"15":{},"60":{}};
 let charts=[];
-let resizeObservers=[];
+let observers=[];
+let running={};
+let timer=null;
+let stopRequested={};
 
 try{
- const saved=JSON.parse(localStorage.getItem(DBKEY)||"{}");
- TFKEYS.forEach(t=>{
-  databases[t]=saved[t]||{};
- });
+ const saved=JSON.parse(localStorage.getItem(STORAGE)||"{}");
+ TF.forEach(t=>databases[t]=saved[t]||{});
 }catch(e){console.log(e)}
+
+const $=id=>document.getElementById(id);
 
 function save(){
  try{
-  localStorage.setItem(DBKEY,JSON.stringify(databases));
+  localStorage.setItem(STORAGE,JSON.stringify(databases));
  }catch(e){
-  setStatus("Не удалось сохранить историю. Возможно, переполнена память браузера.");
+  setStatus("Ошибка сохранения истории браузера.");
  }
 }
 
 function setStatus(s){
- document.getElementById("status").textContent=s;
+ $("status").textContent=s;
 }
 
-async function request(path){
+async function api(path){
  const r=await fetch(API+path);
  if(!r.ok)throw Error("HTTP "+r.status);
  const j=await r.json();
@@ -126,28 +155,31 @@ async function request(path){
  return j.result;
 }
 
+/* Получаем все страницы торговых инструментов */
 async function getSymbols(){
  let cursor="";
  let all=[];
 
  do{
-  let url="/v5/market/instruments-info?category=spot&limit=1000";
-  if(cursor)url+="&cursor="+encodeURIComponent(cursor);
+  let path="/v5/market/instruments-info?category=spot&limit=1000";
+  if(cursor)path+="&cursor="+encodeURIComponent(cursor);
 
-  const r=await request(url);
+  const r=await api(path);
   all=all.concat(r.list||[]);
   cursor=r.nextPageCursor||"";
  }while(cursor);
 
  return all
-  .filter(x=>x.quoteCoin==="USDT"&&x.status==="Trading")
+  .filter(x=>x.status==="Trading"&&x.quoteCoin==="USDT")
   .map(x=>x.symbol);
 }
 
-async function getCandles(symbol){
- const r=await request(
-  "/v5/market/kline?category=spot&symbol="+
-  encodeURIComponent(symbol)+"&interval="+tf+"&limit=160"
+/* Свечи выбранного таймфрейма */
+async function getCandles(symbol,tf){
+ const r=await api(
+  "/v5/market/kline?category=spot"+
+  "&symbol="+encodeURIComponent(symbol)+
+  "&interval="+tf+"&limit=200"
  );
 
  return r.list.reverse().map(x=>({
@@ -159,110 +191,107 @@ async function getCandles(symbol){
  }));
 }
 
-/* Ищем подтверждённые локальные экстремумы.
-   Последняя незакрытая свеча не используется как pivot. */
+/*
+ Ищем локальные экстремумы.
+ Последняя свеча не используется
+ как подтверждённый экстремум.
+*/
 function getPivots(c){
- const p=[];
+ const out=[];
  const w=2;
- const end=c.length-1;
 
- for(let i=w;i<end-w;i++){
+ for(let i=w;i<c.length-w-1;i++){
   let high=true,low=true;
 
   for(let k=1;k<=w;k++){
-   if(c[i].high<=c[i-k].high||
-      c[i].high<=c[i+k].high)high=false;
+   if(
+    c[i].high<=c[i-k].high||
+    c[i].high<=c[i+k].high
+   )high=false;
 
-   if(c[i].low>=c[i-k].low||
-      c[i].low>=c[i+k].low)low=false;
+   if(
+    c[i].low>=c[i-k].low||
+    c[i].low>=c[i+k].low
+   )low=false;
   }
 
-  if(high)p.push({
-   type:"H",price:c[i].high,index:i
+  if(high)out.push({
+   type:"H",
+   price:c[i].high,
+   time:c[i].time
   });
 
-  if(low)p.push({
-   type:"L",price:c[i].low,index:i
+  if(low)out.push({
+   type:"L",
+   price:c[i].low,
+   time:c[i].time
   });
  }
 
- return p.sort((a,b)=>a.index-b.index);
+ return out.sort((a,b)=>a.time-b.time);
 }
 
 /*
- Последовательность:
- основание -> HH1 -> HL1 -> HH2 -> коррекция.
+ Структура:
+ BASE -> HH1 -> HL1 -> HH2
 
- Сигнал появляется при входе текущей цены
- в расчётную область предполагаемого HL2.
- HL2 не обязан быть уже подтверждённым минимумом.
+ Далее ожидаем следующую волну.
+ EARLY появляется немного заранее
+ до входа цены в расчётную область.
 */
 function detect(c){
- if(c.length<25)return null;
+ if(c.length<30)return null;
 
- const pivots=getPivots(c);
- const retracement=Number(
-  document.getElementById("correction").value
- );
+ const p=getPivots(c);
+ const last=c[c.length-1];
+ const previous=c[c.length-2];
 
- for(let i=pivots.length-1;i>=3;i--){
-  const base=pivots[i-3];
-  const hh1=pivots[i-2];
-  const hl1=pivots[i-1];
-  const hh2=pivots[i];
+ const depth=Number($("depth").value);
+ const lead=Number($("lead").value);
 
-  if(base.type!=="L"||
-     hh1.type!=="H"||
-     hl1.type!=="L"||
-     hh2.type!=="H")continue;
+ for(let i=p.length-1;i>=3;i--){
+  const base=p[i-3];
+  const hh1=p[i-2];
+  const hl1=p[i-1];
+  const hh2=p[i];
 
-  // HL1 выше основания, HH2 выше HH1.
+  if(
+   base.type!=="L"||
+   hh1.type!=="H"||
+   hl1.type!=="L"||
+   hh2.type!=="H"
+  )continue;
+
   if(hl1.price<=base.price)continue;
   if(hh2.price<=hh1.price)continue;
 
-  const wave=hh2.price-hl1.price;
-  if(wave<=0)continue;
+  const impulse=hh2.price-hl1.price;
+  if(impulse<=0)continue;
 
-  const level=hh2.price-wave*retracement;
-  const halfZone=wave*.09;
+  const target=hh2.price-impulse*depth;
+  const earlyPrice=target+impulse*lead;
 
-  const zoneTop=level+halfZone;
-  const zoneBottom=level-halfZone;
-
-  const last=c[c.length-1];
-  const price=last.close;
-
-  if(price<=hl1.price){
+  if(last.close<=hl1.price){
    return {
     base,hh1,hl1,hh2,
-    level,zoneTop,zoneBottom,
-    price,state:"INVALID"
+    target,earlyPrice,
+    price:last.close,
+    state:"INVALID"
    };
   }
 
-  // Цена ещё не дошла до зоны.
-  if(last.low>zoneTop)continue;
-
-  // Цена вошла в зону либо прошла её,
-  // но ещё не сломала HL1.
-  if(price>hl1.price){
-   let confirmed=null;
-
-   for(let j=pivots.length-1;j>=0;j--){
-    const p=pivots[j];
-    if(p.index<=hh2.index)break;
-    if(p.type==="L"&&p.price>hl1.price){
-     confirmed=p;
-     break;
-    }
-   }
-
+  /*
+   Сигнал до достижения расчётного уровня.
+   Не ждём подтверждённого минимума HL2.
+  */
+  if(last.low<=earlyPrice&&last.close>hl1.price){
    return {
     base,hh1,hl1,hh2,
-    level,zoneTop,zoneBottom,
-    price,
-    confirmed,
-    state:confirmed?"HL2 CONFIRMED":"EARLY HL"
+    target,earlyPrice,
+    price:last.close,
+    signalPrice:last.close,
+    state:"EARLY SIGNAL",
+    signalTime:last.time
    };
   }
  }
@@ -270,67 +299,124 @@ function detect(c){
  return null;
 }
 
-function recordKey(symbol){
- return symbol+"|"+tf;
+/* Проверяем, появилось ли движение вверх после сигнала */
+function updateConfirmation(record,c){
+ if(record.state!=="EARLY SIGNAL")return;
+
+ const last=c[c.length-1];
+ const previous=c[c.length-2];
+
+ if(last.close<=record.p.hl1.price){
+  record.state="INVALID";
+  return;
+ }
+
+ if(
+  last.close>record.signalPrice&&
+  last.close>previous.high
+ ){
+  record.state="CONFIRMED";
+ }
 }
 
-async function scan(){
- if(busy)return;
+/* Сохраняем историю отдельно по каждому ТФ */
+function updateRecord(symbol,tf,c,p){
+ const db=databases[tf];
+ const key=symbol+"_"+tf;
+ const old=db[key];
 
- busy=true;
+ if(p){
+  if(old&&old.state==="INVALID"){
+   old.lastPrice=c[c.length-1].close;
+   old.lastSeen=Date.now();
+   return;
+  }
+
+  const record={
+   key,
+   symbol,
+   tf,
+   p,
+   candles:c,
+   state:old?old.state:p.state,
+   signalPrice:old?old.signalPrice:p.signalPrice,
+   signalTime:old?old.signalTime:p.signalTime,
+   lastPrice:c[c.length-1].close,
+   firstSeen:old?old.firstSeen:Date.now(),
+   lastSeen:Date.now()
+  };
+
+  if(!old){
+   record.state=p.state;
+  }
+
+  if(old&&old.state==="CONFIRMED"){
+   record.state="CONFIRMED";
+  }
+
+  updateConfirmation(record,c);
+  db[key]=record;
+  return;
+ }
+
+ if(old){
+  old.candles=c;
+  old.lastPrice=c[c.length-1].close;
+  old.lastSeen=Date.now();
+
+  if(old.state==="EARLY SIGNAL"){
+   updateConfirmation(old,c);
+  }
+
+  if(old.lastPrice<=old.p.hl1.price){
+   old.state="INVALID";
+  }
+ }
+}
+
+/* Сканирование одного выбранного ТФ */
+async function scan(){
+ const tf=currentTF;
+
+ if(running[tf])return;
+
+ running[tf]=true;
+ stopRequested[tf]=false;
  clearTimeout(timer);
- document.getElementById("scanBtn").disabled=true;
+
+ $("scanBtn").disabled=true;
 
  try{
   const symbols=await getSymbols();
-  let next=0,done=0,errors=0,newCount=0,updated=0;
+
+  let index=0;
+  let done=0;
+  let errors=0;
+  let added=0;
+  let updated=0;
 
   setStatus(
-   "Таймфрейм "+tf+"m · Получено пар: "+symbols.length
+   "ТФ: "+tf+"m · Получено пар: "+symbols.length
   );
 
-  const db=databases[tf];
-
   async function worker(){
-   while(next<symbols.length){
-    const symbol=symbols[next++];
+   while(
+    index<symbols.length&&
+    !stopRequested[tf]&&
+    currentTF===tf
+   ){
+    const symbol=symbols[index++];
+    const key=symbol+"_"+tf;
+    const existed=!!databases[tf][key];
 
     try{
-     const candles=await getCandles(symbol);
-     const p=detect(candles);
-     const key=recordKey(symbol);
-     const old=db[key];
+     const c=await getCandles(symbol,tf);
+     const p=detect(c);
 
-     if(p){
-      const record={
-       key,symbol,tf,
-       p,
-       candles,
-       state:p.state,
-       price:p.price,
-       lastSeen:Date.now(),
-       firstSeen:old?old.firstSeen:Date.now()
-      };
+     updateRecord(symbol,tf,c,p);
 
-      if(old)updated++;
-      else newCount++;
-
-      db[key]=record;
-
-     }else if(old){
-      // Не удаляем найденную монету.
-      // Если структура не найдена заново, сохраняем
-      // старую карточку и её историю.
-      old.lastSeen=Date.now();
-      old.candles=candles;
-      old.price=candles[candles.length-1].close;
-
-      if(old.price<=old.p.hl1.price){
-       old.state="INVALID";
-      }
-
-      updated++;
-     }
+     if(p&&!existed)added++;
+     else if(existed)updated++;
 
     }catch(e){
      errors++;
@@ -341,18 +427,21 @@ async function scan(){
 
     if(done%10===0||done===symbols.length){
      save();
-     render();
 
-     setStatus(
-      "ТФ: "+tf+"m · Проверено: "+done+"/"+symbols.length+
-      " · Сохранено: "+Object.keys(db).length+
-      " · Новых: "+newCount+
-      " · Обновлено: "+updated+
-      " · Ошибок: "+errors
-     );
+     if(currentTF===tf){
+      render();
+      setStatus(
+       "ТФ: "+tf+"m · Проверено: "+
+       done+"/"+symbols.length+
+       " · Сохранено: "+
+       Object.keys(databases[tf]).length+
+       " · Новых: "+added+
+       " · Ошибок: "+errors
+      );
+     }
     }
 
-    await new Promise(resolve=>setTimeout(resolve,120));
+    await new Promise(r=>setTimeout(r,120));
    }
   }
 
@@ -361,61 +450,67 @@ async function scan(){
   ]);
 
   save();
-  render();
 
-  setStatus(
-   "Сканирование завершено · Проверено: "+
-   done+"/"+symbols.length+
-   " · Сохранено в "+tf+"m: "+
-   Object.keys(db).length+
-   " · Ошибок: "+errors
-  );
+  if(currentTF===tf){
+   render();
+   setStatus(
+    "Завершено · ТФ: "+tf+"m"+
+    " · Проверено: "+done+"/"+symbols.length+
+    " · Сохранено: "+Object.keys(databases[tf]).length+
+    " · Новых: "+added+
+    " · Ошибок: "+errors
+   );
+  }
 
  }catch(e){
   setStatus("Ошибка: "+e.message);
  }finally{
-  busy=false;
-  document.getElementById("scanBtn").disabled=false;
+  running[tf]=false;
+  $("scanBtn").disabled=false;
   schedule();
  }
 }
 
+/* Удаляем только экземпляры графиков, не историю */
 function clearCharts(){
  charts.forEach(c=>{
   try{c.remove()}catch(e){}
  });
  charts=[];
- resizeObservers.forEach(o=>{
+
+ observers.forEach(o=>{
   try{o.disconnect()}catch(e){}
  });
- resizeObservers=[];
+ observers=[];
 }
 
+/* Отображение только текущего таймфрейма */
 function render(){
  clearCharts();
 
- const box=document.getElementById("results");
+ const box=$("results");
  box.innerHTML="";
 
- const records=Object.values(databases[tf])
-  .sort((a,b)=>{
-   const rank={
-    "EARLY HL":0,
-    "HL2 CONFIRMED":1,
-    "INVALID":2
-   };
-   return (rank[a.state]??3)-(rank[b.state]??3);
-  });
+ const records=Object.values(databases[currentTF]);
+
+ records.sort((a,b)=>{
+  const rank={
+   "EARLY SIGNAL":0,
+   "CONFIRMED":1,
+   "INVALID":2
+  };
+  return (rank[a.state]??3)-(rank[b.state]??3);
+ });
 
  if(!records.length){
   box.innerHTML=
-   '<div class="empty">В этом таймфрейме пока нет найденных монет.</div>';
+   '<div class="empty">В этом таймфрейме пока нет сигналов.</div>';
   return;
  }
 
  records.forEach((r,i)=>{
-  const el=document.createElement("div");
-  el.className="item";
+  const card=document.createElement("div");
+  card.className="item";
 
   const top=document.createElement("div");
   top.className="top";
@@ -425,9 +520,10 @@ function render(){
   name.textContent=r.symbol+" · "+r.tf+"m";
 
   const tag=document.createElement("div");
-  tag.className="tag";
-  if(r.state==="INVALID")tag.classList.add("bad");
-  if(r.state==="HL2 CONFIRMED")tag.classList.add("wait");
+  tag.className="tag "+(
+   r.state==="EARLY SIGNAL"?"early":
+   r.state==="CONFIRMED"?"confirmed":"invalid"
+  );
   tag.textContent=r.state;
 
   top.append(name,tag);
@@ -435,45 +531,40 @@ function render(){
   const info=document.createElement("div");
   info.className="details";
 
-  const p=r.p;
   info.textContent=
-   "HH1: "+p.hh1.price+
-   " · HL1: "+p.hl1.price+
-   " · HH2: "+p.hh2.price+
-   " · Цена: "+r.price+
-   " · Зона HL2: "+
-   p.zoneBottom.toFixed(8)+" – "+
-   p.zoneTop.toFixed(8)+
-   " · Расчётный уровень: "+p.level.toFixed(8);
+   "HH1: "+r.p.hh1.price+
+   " · HL1: "+r.p.hl1.price+
+   " · HH2: "+r.p.hh2.price+
+   " · Цена: "+r.lastPrice;
 
   const chartBox=document.createElement("div");
   chartBox.className="chart";
-  chartBox.id="chart_"+tf+"_"+i;
-
-  const actions=document.createElement("div");
-  actions.className="actions";
 
   const link=document.createElement("a");
-  link.href="https://www.bybit.com/trade/spot/"+
-   r.symbol.replace("USDT","/USDT");
+  link.className="actions";
+  link.href=
+   "https://www.bybit.com/trade/spot/"+
+   r.symbol.replace(/USDT$/,"/USDT");
   link.target="_blank";
   link.rel="noopener";
   link.textContent="ОТКРЫТЬ В BYBIT SPOT";
 
-  actions.append(link);
-  el.append(top,info,chartBox,actions);
-  box.append(el);
+  card.append(top,info,chartBox,link);
+  box.append(card);
 
-  if(r.candles&&r.candles.length){
+  if(r.candles){
    drawChart(chartBox,r);
   }
  });
 }
 
-function drawChart(box,r){
- const chart=LightweightCharts.createChart(box,{
-  width:box.clientWidth,
-  height:250,
+/* Только точки. Никаких горизонтальных линий и зон */
+function drawChart(el,r){
+ if(typeof LightweightCharts==="undefined")return;
+
+ const chart=LightweightCharts.createChart(el,{
+  width:el.clientWidth,
+  height:230,
   layout:{
    background:{color:"#151b26"},
    textColor:"#a4afbf"
@@ -482,18 +573,21 @@ function drawChart(box,r){
    vertLines:{color:"#253041"},
    horzLines:{color:"#253041"}
   },
-  rightPriceScale:{borderColor:"#344054"},
-  timeScale:{timeVisible:true}
+  rightPriceScale:{borderColor:"#354154"},
+  timeScale:{
+   timeVisible:true,
+   borderColor:"#354154"
+  }
  });
 
  charts.push(chart);
 
  const series=chart.addCandlestickSeries({
   upColor:"#35d69a",
-  downColor:"#fa6478",
+  downColor:"#ef6478",
   borderVisible:false,
   wickUpColor:"#35d69a",
-  wickDownColor:"#fa6478"
+  wickDownColor:"#ef6478"
  });
 
  series.setData(r.candles);
@@ -502,122 +596,113 @@ function drawChart(box,r){
 
  const markers=[
   {
-   time:r.candles[p.hh1.index].time,
+   time:p.hh1.time,
    position:"aboveBar",
    color:"#a995ff",
    shape:"circle",
-   text:"HH1"
+   text:"1"
   },
   {
-   time:r.candles[p.hl1.index].time,
+   time:p.hl1.time,
    position:"belowBar",
    color:"#35d69a",
    shape:"circle",
-   text:"HL1"
+   text:"2"
   },
   {
-   time:r.candles[p.hh2.index].time,
+   time:p.hh2.time,
    position:"aboveBar",
    color:"#a995ff",
    shape:"circle",
-   text:"HH2"
+   text:"3"
   }
  ];
 
- if(p.confirmed){
+ if(r.signalTime){
   markers.push({
-   time:r.candles[p.confirmed.index].time,
+   time:r.signalTime,
    position:"belowBar",
-   color:"#35d69a",
+   color:"#ffb45c",
    shape:"circle",
-   text:"HL2"
-  });
- }else if(p.state==="EARLY HL"){
-  markers.push({
-   time:r.candles[r.candles.length-1].time,
-   position:"belowBar",
-   color:"#f5bd55",
-   shape:"arrowUp",
-   text:"EARLY HL"
+   text:"4"
   });
  }
 
  series.setMarkers(markers);
-
- series.createPriceLine({
-  price:p.zoneTop,
-  color:"#f5bd55",
-  lineStyle:2,
-  title:"HL2 зона"
- });
-
- series.createPriceLine({
-  price:p.zoneBottom,
-  color:"#f5bd55",
-  lineStyle:2,
-  title:"HL2 зона"
- });
-
- series.createPriceLine({
-  price:p.hl1.price,
-  color:"#fa6478",
-  lineStyle:2,
-  title:"HL1 — пробой отменяет структуру"
- });
-
  chart.timeScale().fitContent();
 
  const observer=new ResizeObserver(()=>{
-  chart.applyOptions({width:box.clientWidth});
+  if(el.isConnected){
+   chart.applyOptions({width:el.clientWidth});
+  }
  });
- observer.observe(box);
- resizeObservers.push(observer);
+
+ observer.observe(el);
+ observers.push(observer);
 }
 
 function schedule(){
  clearTimeout(timer);
- if(document.getElementById("auto").checked){
-  timer=setTimeout(scan,
-   Number(document.getElementById("interval").value));
+
+ if($("auto").checked&&!running[currentTF]){
+  timer=setTimeout(
+   scan,
+   Number($("interval").value)
+  );
  }
 }
 
-document.getElementById("scanBtn").addEventListener("click",scan);
-
+/* Переключение таймфреймов */
 document.querySelectorAll(".tfs button").forEach(button=>{
  button.addEventListener("click",()=>{
-  if(busy)return;
+  const next=button.dataset.tf;
 
-  tf=button.dataset.tf;
+  currentTF=next;
 
   document.querySelectorAll(".tfs button").forEach(b=>{
    b.classList.toggle("active",b===button);
   });
 
+  clearTimeout(timer);
   render();
+
   setStatus(
-   "Таймфрейм "+tf+"m · Сохранено: "+
-   Object.keys(databases[tf]).length
+   "ТФ: "+next+"m · Сохранено: "+
+   Object.keys(databases[next]).length
   );
 
-  clearTimeout(timer);
-
-  // При переключении сканируется только выбранный ТФ.
-  scan();
+  if(!running[next]){
+   scan();
+  }
  });
 });
 
-document.getElementById("auto").addEventListener("change",()=>{
+$("scanBtn").addEventListener("click",()=>{
+ if(running[currentTF]){
+  stopRequested[currentTF]=true;
+  setStatus("Останавливаем текущий цикл...");
+ }else{
+  scan();
+ }
+});
+
+$("auto").addEventListener("change",()=>{
  clearTimeout(timer);
- if(!busy)schedule();
+ if($("auto").checked&&!running[currentTF]){
+  scan();
+ }
 });
 
-document.getElementById("interval").addEventListener("change",()=>{
- if(!busy)schedule();
+$("interval").addEventListener("change",()=>{
+ schedule();
 });
 
-document.getElementById("correction").addEventListener("change",()=>{
- // Пересчёт будет выполнен при следующем цикле.
+$("depth").addEventListener("change",()=>{
+ if(!running[currentTF])scan();
+});
+
+$("lead").addEventListener("change",()=>{
+ if(!running[currentTF])scan();
 });
 
 render();

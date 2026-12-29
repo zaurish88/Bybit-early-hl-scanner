@@ -5,50 +5,778 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bybit Early HL Scanner</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0d12;--panel:#141821;--line:#252c38;--muted:#8d98aa;--text:#eef2f8;--accent:#9b8cff;--green:#54d6a0;--orange:#ffb45e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:1100px;margin:auto;padding:22px 16px 48px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
-h1{font-size:24px;margin:0 0 5px}.sub,.muted{color:var(--muted);font-size:13px}
-button,select{background:#202633;color:var(--text);border:1px solid #343d4d;border-radius:10px;padding:10px 13px;font:inherit}
-button.primary{background:#7968e8;border-color:#7968e8;color:white;font-weight:650}button:disabled{opacity:.5}
-.tabs{display:flex;gap:7px;margin:22px 0 14px;flex-wrap:wrap}.tabs button.active{background:#352d65;border-color:#8f80ff}
-.bar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);padding:13px;border-radius:14px}
-.status{margin:12px 2px;color:var(--muted);font-size:13px}.stats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-width:130px}.stat b{display:block;font-size:20px;margin-top:3px}
-.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
-.item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}.item:hover{border-color:#776bd0}.itemhead{display:flex;justify-content:space-between;gap:8px}.symbol{font-size:17px;font-weight:700}.pill{font-size:11px;color:#1b1b1b;background:var(--orange);padding:4px 7px;border-radius:20px;font-weight:700}
-.details{color:var(--muted);font-size:12px;margin-top:9px;line-height:1.5}.empty{padding:28px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:14px}
-.chartwrap{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.charthead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}canvas{width:100%;height:290px;display:block;margin-top:10px}
+:root{
+ color-scheme:dark;
+ --bg:#0b0d12;
+ --panel:#141821;
+ --line:#252c38;
+ --muted:#8d98aa;
+ --text:#eef2f8;
+ --accent:#9b8cff;
+ --green:#54d6a0;
+ --orange:#ffb45e;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+main{max-width:1100px;margin:auto;padding:22px 16px 48px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:24px;margin:0 0 5px}
+.sub,.muted{color:var(--muted);font-size:13px}
+button,select{
+ background:#202633;color:var(--text);border:1px solid #343d4d;
+ border-radius:10px;padding:10px 13px;font:inherit
+}
+button.primary{background:#7968e8;border-color:#7968e8;color:white;font-weight:650}
+button:disabled{opacity:.5}
+.tabs{display:flex;gap:7px;margin:22px 0 14px;flex-wrap:wrap}
+.tabs button.active{background:#352d65;border-color:#8f80ff}
+.bar{
+ display:flex;gap:9px;align-items:center;flex-wrap:wrap;
+ background:var(--panel);border:1px solid var(--line);
+ padding:13px;border-radius:14px
+}
+.status{margin:12px 2px;color:var(--muted);font-size:13px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.stat{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:12px;padding:11px 14px;min-width:130px
+}
+.stat b{display:block;font-size:20px;margin-top:3px}
+.results{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+ gap:10px;margin-top:12px
+}
+.item{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:14px;padding:14px;min-width:0
+}
+.item:hover{border-color:#776bd0}
+.itemhead{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.symbol{font-size:17px;font-weight:700}
+.pill{
+ font-size:11px;color:#1b1b1b;background:var(--orange);
+ padding:4px 7px;border-radius:20px;font-weight:700
+}
+.details{color:var(--muted);font-size:12px;margin-top:9px;line-height:1.6}
+.itemchart{
+ width:100%;height:190px;display:block;margin-top:12px;
+ border-radius:8px;background:#10141c
+}
+.chartlabel{
+ display:flex;justify-content:space-between;gap:8px;
+ margin-top:7px;font-size:11px;color:var(--muted)
+}
+.cardactions{display:flex;gap:8px;margin-top:12px}
+.bybitlink{
+ display:flex;align-items:center;justify-content:center;width:100%;
+ text-decoration:none;background:#f7a600;color:#171717;
+ border:1px solid #f7a600;border-radius:9px;
+ padding:10px 12px;font-weight:750;font-size:13px
+}
+.bybitlink:hover{background:#ffc044}
+.empty{
+ padding:28px;text-align:center;color:var(--muted);
+ background:var(--panel);border:1px dashed var(--line);
+ border-radius:14px
+}
+.chartwrap{
+ margin-top:16px;background:var(--panel);
+ border:1px solid var(--line);border-radius:14px;padding:14px
+}
+.charthead{
+ display:flex;justify-content:space-between;
+ gap:10px;align-items:center;flex-wrap:wrap
+}
+#chart{width:100%;height:220px;display:block;margin-top:10px}
 .note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:18px}
-@media(max-width:560px){main{padding:17px 11px}.top h1{font-size:21px}.stat{flex:1;min-width:100px}}
+@media(max-width:560px){
+ main{padding:17px 11px}
+ .top h1{font-size:21px}
+ .stat{flex:1;min-width:100px}
+}
 </style>
 </head>
-<body><main>
-<div class="top"><div><h1>Bybit Early HL Scanner</h1><div class="sub">Spot · раннее обнаружение зоны следующего Higher Low</div></div><button id="scan" class="primary">Сканировать сейчас</button></div>
-<div class="tabs" id="tabs"><button data-tf="1" class="active">1m</button><button data-tf="5">5m</button><button data-tf="15">15m</button><button data-tf="60">1h</button></div>
-<div class="bar"><label class="muted">Монет за цикл <select id="limit"><option>80</option><option>120</option><option>200</option><option value="all" selected>Все пары</option></select></label><label class="muted">Зона подхода <select id="near"><option value=".35">0,35 ATR</option><option value=".5" selected>0,5 ATR</option><option value=".75">0,75 ATR</option><option value="1">1 ATR</option></select></label><button id="auto">Автосканирование: выкл.</button></div>
+
+<body>
+<main>
+
+<div class="top">
+ <div>
+  <h1>Bybit Early HL Scanner</h1>
+  <div class="sub">Spot · раннее обнаружение зоны следующего Higher Low</div>
+ </div>
+ <button id="scan" class="primary">Сканировать сейчас</button>
+</div>
+
+<div class="tabs" id="tabs">
+ <button data-tf="1" class="active">1m</button>
+ <button data-tf="5">5m</button>
+ <button data-tf="15">15m</button>
+ <button data-tf="60">1h</button>
+</div>
+
+<div class="bar">
+ <label class="muted">
+  Монет за цикл
+  <select id="limit">
+   <option>80</option>
+   <option>120</option>
+   <option>200</option>
+   <option value="all" selected>Все пары</option>
+  </select>
+ </label>
+
+ <label class="muted">
+  Зона подхода
+  <select id="near">
+   <option value=".35">0,35 ATR</option>
+   <option value=".5" selected>0,5 ATR</option>
+   <option value=".75">0,75 ATR</option>
+   <option value="1">1 ATR</option>
+  </select>
+ </label>
+
+ <button id="auto">Автосканирование: выкл.</button>
+</div>
+
 <div class="status" id="status">Готов. Нажми «Сканировать сейчас».</div>
-<div class="stats"><div class="stat"><span class="muted">Сигналы · текущий TF</span><b id="count">0</b></div><div class="stat"><span class="muted">Проверено пар</span><b id="checked">0</b></div><div class="stat"><span class="muted">Последнее обновление</span><b id="updated">—</b></div></div>
-<div id="results" class="results"><div class="empty">Пока нет результатов для этого таймфрейма.</div></div>
-<section class="chartwrap"><div class="charthead"><b id="charttitle">График выбранной пары</b><span class="muted">Точки: 1 · 2 · 3 · EARLY</span></div><canvas id="chart" width="1000" height="290"></canvas><div class="muted" id="chartnote">Выбери монету из результатов, чтобы увидеть структуру.</div></section>
-<div class="note">EARLY — это предварительная зона наблюдения, а не прогноз и не рекомендация покупать. Алгоритм ищет импульс вверх, первую коррекцию, новый максимум и приближение цены к минимуму первой коррекции. Сигнал может исчезнуть, если структура сломается. Данные берутся из публичного Bybit API, ключи не нужны. История и результаты сохраняются отдельно для каждого таймфрейма в этом браузере.</div>
+
+<div class="stats">
+ <div class="stat">
+  <span class="muted">Сигналы · текущий TF</span>
+  <b id="count">0</b>
+ </div>
+ <div class="stat">
+  <span class="muted">Проверено пар</span>
+  <b id="checked">0</b>
+ </div>
+ <div class="stat">
+  <span class="muted">Последнее обновление</span>
+  <b id="updated">—</b>
+ </div>
+</div>
+
+<div id="results" class="results">
+ <div class="empty">Пока нет результатов для этого таймфрейма.</div>
+</div>
+
+<section class="chartwrap">
+ <div class="charthead">
+  <b id="charttitle">График выбранной пары</b>
+  <span class="muted">Точки структуры · EARLY</span>
+ </div>
+ <canvas id="chart" width="1000" height="220"></canvas>
+ <div class="muted" id="chartnote">
+  Выбери монету из карточек, чтобы увидеть график крупнее.
+ </div>
+</section>
+
+<div class="note">
+ EARLY — предварительная зона наблюдения, а не рекомендация покупать.
+ Алгоритм ищет импульс вверх, первую коррекцию, новый максимум
+ и приближение цены к уровню первой коррекции.
+ Данные берутся из публичного Bybit API. API-ключи не нужны.
+ Результаты сохраняются отдельно для каждого таймфрейма в браузере.
+</div>
+
 </main>
+
 <script>
-const API='https://api.bybit.com';let tf='1',busy=false,autoTimer=null,selected=null,cache={};
-const $=id=>document.getElementById(id),key=()=>`earlyHL_${tf}`;
+const API='https://api.bybit.com';
+
+let tf='1';
+let busy=false;
+let autoTimer=null;
+let selected=null;
+let cache={};
+
+const $=id=>document.getElementById(id);
+
 let db=JSON.parse(localStorage.getItem('earlyHL_db')||'{}');
-function save(){localStorage.setItem('earlyHL_db',JSON.stringify(db))}
-function setStatus(s){$('status').textContent=s}
-async function get(path,params){let u=new URL(API+path);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));let r=await fetch(u);if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(j.retCode!==0)throw Error(j.retMsg||'Bybit API error');return j.result}
-function atr(c){let n=Math.min(14,c.length-1),a=[];for(let i=1;i<c.length;i++)a.push(Math.max(c[i].high-c[i].low,Math.abs(c[i].high-c[i-1].close),Math.abs(c[i].low-c[i-1].close)));return a.slice(-n).reduce((x,y)=>x+y,0)/(a.length?Math.min(n,a.length):1)}
-function swings(c){let out=[],dir=0,ext=0,ei=0;for(let i=1;i<c.length;i++){if(!dir){if(c[i].high>c[ext].high){ext=i;ei=i}if(c[i].low<c[ext].low){ext=i;ei=i}if(i>8){dir=c[i].close>=c[0].close?1:-1;ext=i}}let a=Math.max((c[i].high-c[i].low)*.85,.000000001);if(dir===1){if(c[i].high>c[ext].high)ext=i;if(c[i].low<c[ext].high-a*1.35){out.push({i:ext,p:c[ext].high,k:'H'});dir=-1;ext=i}}else{if(c[i].low<c[ext].low)ext=i;if(c[i].high>c[ext].low+a*1.35){out.push({i:ext,p:c[ext].low,k:'L'});dir=1;ext=i}}}return out}
-function detect(c){if(c.length<65)return null;let a=atr(c),s=swings(c);for(let j=s.length-4;j>=0;j--){let [l0,h0,l1,h1]=s.slice(j,j+4);if(!(l0.k==='L'&&h0.k==='H'&&l1.k==='L'&&h1.k==='H'))continue;if(!(l0.i<h0.i&&h0.i<l1.i&&l1.i<h1.i))continue;if(h1.p<=h0.p||l1.p<=l0.p)continue;let last=c[c.length-1],tol=a*Number($('near').value),dist=Math.abs(last.close-l1.p);if(last.close<l1.p-a*.65)continue;if(last.close>l1.p+a*3.2)continue;if(dist>tol)continue;return {l0,h0,l1,h1,price:last.close,level:l1.p,dist,atr:a,time:last.time}}return null}
-async function scan(){if(busy)return;busy=true;$('scan').disabled=true;let checked=0,found=[];try{setStatus('Загружаю список спотовых USDT-пар…');let ins=await get('/v5/market/instruments-info',{category:'spot'});let symbols=ins.list.filter(x=>x.status==='Trading'&&x.quoteCoin==='USDT'&&x.isSpotTradingAllowed!==false).map(x=>x.symbol).sort();let lim=$('limit').value;if(lim!=='all')symbols=symbols.slice(0,Number(lim));for(let i=0;i<symbols.length;i++){let sym=symbols[i];try{let res=await get('/v5/market/kline',{category:'spot',symbol:sym,interval:tf,limit:180});let candles=res.list.slice().reverse().slice(0,-1).map(x=>({time:+x[0],open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}));let d=detect(candles);if(d){let old=(db[tf]||{})[sym]||{};found.push({symbol:sym,...d,firstSeen:old.firstSeen||Date.now(),lastSeen:Date.now()});cache[sym]=candles}}catch(e){}checked++;setStatus(`Таймфрейм ${tf==='60'?'1h':tf+'m'} · проверено ${checked} из ${symbols.length}…`);await new Promise(r=>setTimeout(r,140))}let bucket=db[tf]||{};found.forEach(x=>bucket[x.symbol]={...bucket[x.symbol],...x});db[tf]=bucket;save();render();$('checked').textContent=checked;$('updated').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});setStatus(`Готово: проверено ${checked} пар, активных кандидатов в этом цикле — ${found.length}. История сохранена.`)}catch(e){setStatus('Ошибка доступа к Bybit API: '+e.message+'. Проверь соединение или доступ браузера к api.bybit.com.')}finally{busy=false;$('scan').disabled=false}}
-function render(){let rows=Object.values(db[tf]||{}).sort((a,b)=>a.dist-b.dist);$('count').textContent=rows.length;$('results').innerHTML=rows.length?rows.map(x=>`<article class="item" data-symbol="${x.symbol}"><div class="itemhead"><span class="symbol">${x.symbol}</span><span class="pill">EARLY</span></div><div class="details">Цена: ${fmt(x.price)}<br>Зона HL: ${fmt(x.level)}<br>Расстояние: ${((x.dist/(x.atr||1))*100).toFixed(0)}% ATR<br>Обновлено: ${new Date(x.lastSeen).toLocaleTimeString('ru-RU')}</div></article>`).join(''):'<div class="empty">Пока нет кандидатов. Можно запустить сканирование ещё раз.</div>';document.querySelectorAll('.item').forEach(el=>el.onclick=()=>choose(el.dataset.symbol))}
-function fmt(n){return Number(n).toPrecision(6)}
-async function choose(sym){selected=sym;$('charttitle').textContent=sym+' · '+(tf==='60'?'1h':tf+'m');let c=cache[sym];if(!c){try{let r=await get('/v5/market/kline',{category:'spot',symbol:sym,interval:tf,limit:180});c=r.list.slice().reverse().slice(0,-1).map(x=>({time:+x[0],open:+x[1],high:+x[2],low:+x[3],close:+x[4]}));cache[sym]=c}catch(e){$('chartnote').textContent='Не удалось загрузить график: '+e.message;return}}draw(c,(db[tf]||{})[sym]);$('chartnote').textContent='Схема свечей и маркеры структуры. EARLY отмечает приближение к уровню первой коррекции.'}
-function draw(c,d){let cv=$('chart'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);if(!c||!c.length)return;let lo=Math.min(...c.map(x=>x.low)),hi=Math.max(...c.map(x=>x.high)),pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;let y=p=>h-20-(p-lo)/(hi-lo)*(h-40),step=w/c.length;ctx.strokeStyle='#303846';ctx.lineWidth=1;for(let g=0;g<5;g++){let yy=20+g*(h-40)/4;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke()}c.forEach((x,i)=>{let xx=i*step+step/2;ctx.strokeStyle=x.close>=x.open?'#4fc99a':'#e47777';ctx.beginPath();ctx.moveTo(xx,y(x.high));ctx.lineTo(xx,y(x.low));ctx.stroke();ctx.fillStyle=x.close>=x.open?'#4fc99a':'#e47777';ctx.fillRect(xx-step*.28,Math.min(y(x.open),y(x.close)),Math.max(1,step*.56),Math.max(1,Math.abs(y(x.open)-y(x.close))))});if(d){let points=[d.l0,d.h0,d.l1,d.h1];points.forEach((p,i)=>{let x=(p.i/c.length)*w+step/2,yy=y(p.p);ctx.fillStyle=i===3?'#ffb45e':'#a99aff';ctx.beginPath();ctx.arc(x,yy,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText(String(i+1),x+7,yy-7)});ctx.fillStyle='#ffb45e';ctx.beginPath();ctx.arc(w-22,y(d.price),6,0,Math.PI*2);ctx.fill();ctx.fillText('EARLY',w-75,y(d.price)-12)}}
-$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tf=b.dataset.tf;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));selected=null;render();$('charttitle').textContent='График выбранной пары';$('chartnote').textContent='Выбери монету из результатов, чтобы увидеть структуру.';draw([],null)});
-$('scan').onclick=scan;$('auto').onclick=()=>{if(autoTimer){clearInterval(autoTimer);autoTimer=null;$('auto').textContent='Автосканирование: выкл.'}else{autoTimer=setInterval(scan,120000);$('auto').textContent='Автосканирование: вкл.';scan()}};
-render();draw([],null);
-</script></body></html>
+
+function save(){
+ localStorage.setItem('earlyHL_db',JSON.stringify(db));
+}
+
+function setStatus(s){
+ $('status').textContent=s;
+}
+
+async function get(path,params){
+ const u=new URL(API+path);
+
+ Object.entries(params).forEach(([k,v])=>{
+  u.searchParams.set(k,v);
+ });
+
+ const r=await fetch(u);
+
+ if(!r.ok)throw Error('HTTP '+r.status);
+
+ const j=await r.json();
+
+ if(j.retCode!==0){
+  throw Error(j.retMsg||'Bybit API error');
+ }
+
+ return j.result;
+}
+
+function atr(c){
+ const n=Math.min(14,c.length-1);
+ const a=[];
+
+ for(let i=1;i<c.length;i++){
+  a.push(Math.max(
+   c[i].high-c[i].low,
+   Math.abs(c[i].high-c[i-1].close),
+   Math.abs(c[i].low-c[i-1].close)
+  ));
+ }
+
+ const values=a.slice(-n);
+
+ return values.length
+  ?values.reduce((x,y)=>x+y,0)/values.length
+  :0;
+}
+
+function swings(c){
+ const out=[];
+ let dir=0;
+ let ext=0;
+
+ for(let i=1;i<c.length;i++){
+
+  if(!dir){
+   if(c[i].high>c[ext].high)ext=i;
+   if(c[i].low<c[ext].low)ext=i;
+
+   if(i>8){
+    dir=c[i].close>=c[0].close?1:-1;
+    ext=i;
+   }
+  }
+
+  const a=Math.max(
+   (c[i].high-c[i].low)*.85,
+   .000000001
+  );
+
+  if(dir===1){
+
+   if(c[i].high>c[ext].high)ext=i;
+
+   if(c[i].low<c[ext].high-a*1.35){
+    out.push({i:ext,p:c[ext].high,k:'H'});
+    dir=-1;
+    ext=i;
+   }
+
+  }else{
+
+   if(c[i].low<c[ext].low)ext=i;
+
+   if(c[i].high>c[ext].low+a*1.35){
+    out.push({i:ext,p:c[ext].low,k:'L'});
+    dir=1;
+    ext=i;
+   }
+  }
+ }
+
+ return out;
+}
+
+function detect(c){
+
+ if(c.length<65)return null;
+
+ const a=atr(c);
+ const s=swings(c);
+
+ for(let j=s.length-4;j>=0;j--){
+
+  const [l0,h0,l1,h1]=s.slice(j,j+4);
+
+  if(!(
+   l0.k==='L'&&
+   h0.k==='H'&&
+   l1.k==='L'&&
+   h1.k==='H'
+  ))continue;
+
+  if(!(l0.i<h0.i&&h0.i<l1.i&&l1.i<h1.i))continue;
+
+  if(h1.p<=h0.p||l1.p<=l0.p)continue;
+
+  const last=c[c.length-1];
+  const tol=a*Number($('near').value);
+  const dist=Math.abs(last.close-l1.p);
+
+  if(last.close<l1.p-a*.65)continue;
+  if(last.close>l1.p+a*3.2)continue;
+  if(dist>tol)continue;
+
+  return {
+   l0,h0,l1,h1,
+   price:last.close,
+   level:l1.p,
+   dist,
+   atr:a,
+   time:last.time
+  };
+ }
+
+ return null;
+}
+
+function fmt(n){
+ return Number(n).toPrecision(6);
+}
+
+function bybitUrl(symbol){
+ const base=symbol.replace(/USDT$/,'');
+ return `https://www.bybit.com/trade/spot/${base}/USDT`;
+}
+
+function toCandles(list){
+ return list.slice().reverse().slice(0,-1).map(x=>({
+  time:+x[0],
+  open:+x[1],
+  high:+x[2],
+  low:+x[3],
+  close:+x[4],
+  volume:+x[5]
+ }));
+}
+
+async function getCandles(symbol){
+ const r=await get('/v5/market/kline',{
+  category:'spot',
+  symbol,
+  interval:tf,
+  limit:180
+ });
+
+ const candles=toCandles(r.list);
+ cache[tf+'_'+symbol]=candles;
+
+ return candles;
+}
+
+async function scan(){
+
+ if(busy)return;
+
+ busy=true;
+ $('scan').disabled=true;
+
+ let checked=0;
+ let found=[];
+
+ try{
+
+  setStatus('Загружаю список спотовых USDT-пар…');
+
+  const ins=await get('/v5/market/instruments-info',{
+   category:'spot'
+  });
+
+  let symbols=ins.list
+   .filter(x=>
+    x.status==='Trading'&&
+    x.quoteCoin==='USDT'&&
+    x.isSpotTradingAllowed!==false
+   )
+   .map(x=>x.symbol)
+   .sort();
+
+  const lim=$('limit').value;
+
+  if(lim!=='all'){
+   symbols=symbols.slice(0,Number(lim));
+  }
+
+  for(let i=0;i<symbols.length;i++){
+
+   const sym=symbols[i];
+
+   try{
+
+    const candles=await getCandles(sym);
+    const d=detect(candles);
+
+    if(d){
+
+     const old=(db[tf]||{})[sym]||{};
+
+     found.push({
+      symbol:sym,
+      ...d,
+      firstSeen:old.firstSeen||Date.now(),
+      lastSeen:Date.now(),
+      status:'EARLY'
+     });
+
+    }
+
+   }catch(e){
+    // Ошибка отдельной пары не останавливает весь цикл.
+   }
+
+   checked++;
+
+   setStatus(
+    `Таймфрейм ${tf==='60'?'1h':tf+'m'} · проверено ${checked} из ${symbols.length}…`
+   );
+
+   await new Promise(r=>setTimeout(r,140));
+  }
+
+  const bucket=db[tf]||{};
+
+  found.forEach(x=>{
+   bucket[x.symbol]={
+    ...bucket[x.symbol],
+    ...x
+   };
+  });
+
+  db[tf]=bucket;
+  save();
+
+  render();
+
+  $('checked').textContent=checked;
+
+  $('updated').textContent=new Date().toLocaleTimeString('ru-RU',{
+   hour:'2-digit',
+   minute:'2-digit'
+  });
+
+  setStatus(
+   `Готово: проверено ${checked} пар, найдено кандидатов в этом цикле — ${found.length}.`
+  );
+
+ }catch(e){
+
+  setStatus(
+   'Ошибка доступа к Bybit API: '+e.message+
+   '. Проверь соединение или доступ к api.bybit.com.'
+  );
+
+ }finally{
+
+  busy=false;
+  $('scan').disabled=false;
+
+ }
+}
+
+function render(){
+
+ const rows=Object.values(db[tf]||{})
+  .sort((a,b)=>(a.dist||Infinity)-(b.dist||Infinity));
+
+ $('count').textContent=rows.length;
+
+ if(!rows.length){
+
+  $('results').innerHTML=
+   '<div class="empty">Пока нет кандидатов для этого таймфрейма.</div>';
+
+  return;
+ }
+
+ $('results').innerHTML=rows.map(x=>`
+
+  <article class="item" data-symbol="${x.symbol}">
+
+   <div class="itemhead">
+    <span class="symbol">${x.symbol}</span>
+    <span class="pill">EARLY</span>
+   </div>
+
+   <div class="details">
+    Цена: ${fmt(x.price)}<br>
+    Зона HL2: ${fmt(x.level)}<br>
+    Расстояние: ${((x.dist/(x.atr||1))*100).toFixed(0)}% ATR<br>
+    Обновлено: ${new Date(x.lastSeen).toLocaleTimeString('ru-RU')}
+   </div>
+
+   <canvas
+    class="itemchart"
+    id="card-${x.symbol}"
+    width="640"
+    height="190">
+   </canvas>
+
+   <div class="chartlabel">
+    <span>${tf==='60'?'1h':tf+'m'} · свечи</span>
+    <span>HL1 / HH1 / HL2</span>
+   </div>
+
+   <div class="cardactions">
+    <a
+     class="bybitlink"
+     href="${bybitUrl(x.symbol)}"
+     target="_blank"
+     rel="noopener noreferrer"
+     onclick="event.stopPropagation()">
+     Открыть на Bybit ↗
+    </a>
+   </div>
+
+  </article>
+
+ `).join('');
+
+ document.querySelectorAll('.item').forEach(el=>{
+  el.onclick=()=>{
+   choose(el.dataset.symbol);
+  };
+ });
+
+ loadCardCharts(rows);
+}
+
+async function loadCardCharts(rows){
+
+ const currentTF=tf;
+
+ for(const item of rows){
+
+  if(currentTF!==tf)return;
+
+  const canvas=$('card-'+item.symbol);
+
+  if(!canvas)continue;
+
+  let candles=cache[currentTF+'_'+item.symbol];
+
+  if(!candles){
+
+   try{
+    candles=await getCandles(item.symbol);
+   }catch(e){
+
+    const ctx=canvas.getContext('2d');
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#8d98aa';
+    ctx.font='13px sans-serif';
+    ctx.fillText('График временно недоступен',12,28);
+
+    continue;
+   }
+  }
+
+  if(currentTF!==tf)return;
+
+  drawChart(canvas,candles,item);
+
+  await new Promise(r=>setTimeout(r,50));
+ }
+}
+
+function drawChart(canvas,c,d){
+
+ const ctx=canvas.getContext('2d');
+ const w=canvas.width;
+ const h=canvas.height;
+
+ ctx.clearRect(0,0,w,h);
+
+ if(!c||!c.length)return;
+
+ const lo0=Math.min(...c.map(x=>x.low));
+ const hi0=Math.max(...c.map(x=>x.high));
+
+ const pad=(hi0-lo0)*.09||1;
+ const lo=lo0-pad;
+ const hi=hi0+pad;
+
+ const y=p=>h-17-(p-lo)/(hi-lo)*(h-34);
+ const step=w/c.length;
+
+ ctx.strokeStyle='#293241';
+ ctx.lineWidth=1;
+
+ for(let g=0;g<4;g++){
+
+  const yy=12+g*(h-24)/3;
+
+  ctx.beginPath();
+  ctx.moveTo(0,yy);
+  ctx.lineTo(w,yy);
+  ctx.stroke();
+ }
+
+ c.forEach((x,i)=>{
+
+  const xx=i*step+step/2;
+  const up=x.close>=x.open;
+
+  ctx.strokeStyle=up?'#4fc99a':'#e47777';
+  ctx.fillStyle=ctx.strokeStyle;
+
+  ctx.beginPath();
+  ctx.moveTo(xx,y(x.high));
+  ctx.lineTo(xx,y(x.low));
+  ctx.stroke();
+
+  const top=Math.min(y(x.open),y(x.close));
+  const bh=Math.max(1,Math.abs(y(x.open)-y(x.close)));
+
+  ctx.fillRect(
+   xx-step*.30,
+   top,
+   Math.max(1,step*.60),
+   bh
+  );
+
+ });
+
+ if(!d)return;
+
+ const marks=[
+  {point:d.l0,label:'HL0',color:'#9b8cff'},
+  {point:d.h0,label:'HH1',color:'#9b8cff'},
+  {point:d.l1,label:'HL1',color:'#ffb45e'},
+  {point:d.h1,label:'HH2',color:'#9b8cff'}
+ ];
+
+ marks.forEach(m=>{
+
+  const p=m.point;
+
+  if(!p)return;
+
+  const xx=(p.i/(c.length-1))*w;
+  const yy=y(p.p);
+
+  ctx.fillStyle=m.color;
+
+  ctx.beginPath();
+  ctx.arc(xx,yy,4,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.font='bold 11px sans-serif';
+  ctx.fillText(
+   m.label,
+   Math.min(w-42,xx+5),
+   Math.max(12,yy-7)
+  );
+
+ });
+
+ ctx.strokeStyle='#ffb45e';
+ ctx.setLineDash([6,5]);
+
+ ctx.beginPath();
+ ctx.moveTo(0,y(d.level));
+ ctx.lineTo(w,y(d.level));
+ ctx.stroke();
+
+ ctx.setLineDash([]);
+
+ ctx.fillStyle='#ffb45e';
+ ctx.font='bold 11px sans-serif';
+
+ ctx.fillText(
+  'EARLY · '+fmt(d.level),
+  8,
+  Math.max(12,y(d.level)-6)
+ );
+}
+
+async function choose(sym){
+
+ selected=sym;
+
+ const candles=cache[tf+'_'+sym];
+
+ $('charttitle').textContent=
+  sym+' · '+(tf==='60'?'1h':tf+'m');
+
+ let c=candles;
+
+ if(!c){
+
+  try{
+   c=await getCandles(sym);
+  }catch(e){
+   $('chartnote').textContent='Не удалось загрузить график: '+e.message;
+   return;
+  }
+ }
+
+ if(selected!==sym)return;
+
+ drawChart(
+  $('chart'),
+  c,
+  (db[tf]||{})[sym]
+ );
+
+ $('chartnote').textContent=
+  'Свечи и уровни структуры выбранной пары.';
+}
+
+$('tabs').querySelectorAll('button').forEach(b=>{
+
+ b.onclick=()=>{
+
+  tf=b.dataset.tf;
+
+  $('tabs').querySelectorAll('button').forEach(x=>{
+   x.classList.toggle('active',x===b);
+  });
+
+  selected=null;
+
+  $('charttitle').textContent='График выбранной пары';
+
+  $('chartnote').textContent=
+   'Выбери монету из карточек, чтобы увидеть график крупнее.';
+
+  $('chart').getContext('2d').clearRect(
+   0,0,$('chart').width,$('chart').height
+  );
+
+  render();
+
+ };
+});
+
+$('scan').onclick=scan;
+
+$('auto').onclick=()=>{
+
+ if(autoTimer){
+
+  clearInterval(autoTimer);
+  autoTimer=null;
+
+  $('auto').textContent='Автосканирование: выкл.';
+
+ }else{
+
+  autoTimer=setInterval(scan,120000);
+
+  $('auto').textContent='Автосканирование: вкл.';
+
+  scan();
+
+ }
+};
+
+render();
+
+</script>
+</body>
+</html>
